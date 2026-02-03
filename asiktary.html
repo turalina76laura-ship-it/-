@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <title>Асық Квест: Информатика</title>
+    <style>
+        :root {
+            --kazakh-blue: #00AFCA;
+            --gold: #F1C40F;
+            --white: #F9F9F9;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--kazakh-blue);
+            background-image: url('https://www.transparenttextures.com/patterns/pinstripe.png'); /* Жеңіл текстура */
+            display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0;
+        }
+        #quest-container {
+            background: var(--white);
+            border: 8px solid var(--gold);
+            border-radius: 40px;
+            padding: 40px;
+            width: 90%; max-width: 700px;
+            text-align: center;
+            box-shadow: 0 20px 0 rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .ornament { font-size: 40px; color: var(--kazakh-blue); margin: 10px 0; }
+        h1 { color: var(--kazakh-blue); margin: 10px 0; font-size: 28px; border-bottom: 2px dashed var(--gold); padding-bottom: 10px; }
+        .stats { display: flex; justify-content: space-around; font-weight: bold; margin-bottom: 20px; color: #333; }
+        .asiktary { font-size: 24px; color: #E67E22; }
+        .question { font-size: 22px; margin-bottom: 25px; min-height: 60px; line-height: 1.4; }
+        .options { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        button {
+            padding: 15px; border: 2px solid var(--gold); border-radius: 20px;
+            background: white; cursor: pointer; font-size: 16px; transition: 0.3s;
+            font-weight: bold; color: #2C3E50;
+        }
+        button:hover { background: #FFF9E6; transform: translateY(-3px); box-shadow: 0 5px 10px rgba(0,0,0,0.1); }
+        .asik-icon { display: inline-block; animation: bounce 1s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        .hidden { display: none; }
+        #final-screen { font-size: 24px; }
+    </style>
+</head>
+<body>
+
+<div id="quest-container">
+    <div class="ornament">💠 ═══ 🇰🇿 ═══ 💠</div>
+    <h1>Асық Квест: Информатика</h1>
+    
+    <div id="game-part">
+        <div class="stats">
+            <div>Кезең: <span id="step">1</span> / 12</div>
+            <div class="asiktary">Қоржын: <span id="asik-count">0</span> 🦴</div>
+        </div>
+        
+        <div class="question" id="q-text">Жүктелуде...</div>
+        <div class="options" id="opt-box"></div>
+    </div>
+
+    <div id="final-screen" class="hidden">
+        <h2>Құттықтаймыз, Батыр! 🏆</h2>
+        <p>Сен білім жолынан өтіп, қоржыныңды толтырдың!</p>
+        <div style="font-size: 60px;" id="final-asiks"></div>
+        <p id="result-text"></p>
+        <button onclick="location.reload()" style="background: var(--gold); color: white; padding: 20px 40px;">Қайта саяхаттау</button>
+    </div>
+    <div class="ornament">💠 ═══ ✨ ═══ 💠</div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Компьютердің барлық құрылғыларының жұмысын басқаратын ең басты бағдарлама?", a: ["Word", "Операциялық жүйе", "Браузер", "Антивирус"], c: 1 },
+        { q: "Бір байтта неше бит бар?", a: ["2 бит", "1024 бит", "8 бит", "16 бит"], c: 2 },
+        { q: "Ақпаратты енгізу құрылғысын тап:", a: ["Принтер", "Монитор", "Пернетақта", "Құлаққап"], c: 2 },
+        { q: "Электрондық поштада міндетті түрде болатын таңба?", a: ["#", "$", "@", "&"], c: 2 },
+        { q: "Компьютердің 'миы' қай жерде орналасқан?", a: ["Жүйелік блокта", "Мониторда", "Тышқанда", "Пернетақтада"], c: 0 },
+        { q: "Файлды өшіргенде ол қайда түседі?", a: ["Менің құжаттарым", "Себет (Корзина)", "Жұмыс үстелі", "Интернет"], c: 1 },
+        { q: "Мәтіндік редакторды көрсет:", a: ["Excel", "Paint", "MS Word", "PowerPoint"], c: 2 },
+        { q: "Ақпараттық процестерді ата:", a: ["Сақтау, жеткізу, өңдеу", "Оқу, жазу, тыңдау", "Көру, сезу, иіскеу", "Ойын ойнау"], c: 0 },
+        { q: "Желідегі этикет қалай аталады?", a: ["Желілік ереже", "Желілік этикет (Нетикет)", "Интернет заңы", "Сөйлесу мәдениеті"], c: 1 },
+        { q: "Ең үлкен ақпарат өлшем бірлігі (берілгендер ішінде)?", a: ["Мегабайт", "Гегабайт", "Терабайт", "Килобайт"], c: 2 },
+        { q: "Алгоритм дегеніміз не?", a: ["Сурет салу", "Әрекеттердің реттелген тізбегі", "Компьютер құрылғысы", "Музыка ойнатқыш"], c: 1 },
+        { q: "Презентация жасауға арналған бағдарлама?", a: ["PowerPoint", "Word", "Access", "Publisher"], c: 0 }
+    ];
+
+    let current = 0;
+    let asyks = 0;
+
+    function render() {
+        const item = questions[current];
+        document.getElementById("q-text").innerText = item.q;
+        document.getElementById("step").innerText = current + 1;
+        document.getElementById("asik-count").innerText = asyks;
+        
+        const box = document.getElementById("opt-box");
+        box.innerHTML = "";
+        
+        item.a.forEach((ans, i) => {
+            const btn = document.createElement("button");
+            btn.innerText = ans;
+            btn.onclick = () => {
+                if(i === item.c) {
+                    asyks++;
+                    alert("Дұрыс! Қоржыныңа бір асық түсті! 🦴");
+                } else {
+                    alert("Қате! Бұл жолы асық бұйырмады. 😊");
+                }
+                current++;
+                if(current < questions.length) render();
+                else showFinal();
+            };
+            box.appendChild(btn);
+        });
+    }
+
+    function showFinal() {
+        document.getElementById("game-part").classList.add("hidden");
+        const final = document.getElementById("final-screen");
+        final.classList.remove("hidden");
+        
+        let asykVisual = "";
+        for(let i=0; i<asyks; i++) asykVisual += "🦴 ";
+        document.getElementById("final-asiks").innerText = asykVisual;
+        document.getElementById("result-text").innerText = `Сен 12 тапсырмадан ${asyks} асық жинадың!`;
+    }
+
+    render();
+</script>
+
+</body>
+</html>

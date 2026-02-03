@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <title>Информатика: Асық Квест 🇰🇿</title>
+    <style>
+        :root {
+            --kazakh-blue: #00AFCA;
+            --gold: #F1C40F;
+            --white: rgba(255, 255, 255, 0.92);
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Фонға киіз үй мен жайлау стиліндегі сурет */
+            background: url('https://img.freepik.com/free-vector/yurt-steppes-kazakhstan-central-asia-tents_107791-10519.jpg') no-repeat center center fixed;
+            background-size: cover;
+        }
+
+        #quest-container {
+            background: var(--white);
+            border: 8px solid var(--gold);
+            border-radius: 40px;
+            padding: 30px;
+            width: 90%;
+            max-width: 650px;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Ою-өрнек стилі */
+        .ornament-top { width: 100%; height: 40px; background: url('https://www.transparenttextures.com/patterns/pinstripe.png'); opacity: 0.2; }
+
+        h1 {
+            color: var(--kazakh-blue);
+            text-shadow: 2px 2px 0px var(--gold);
+            font-size: 32px;
+            margin: 10px 0;
+        }
+
+        .stats {
+            background: var(--kazakh-blue);
+            color: white;
+            padding: 10px;
+            border-radius: 20px;
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            border: 3px solid var(--gold);
+        }
+
+        .asik-box { font-size: 24px; font-weight: bold; }
+
+        .question-box {
+            background: #fff;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px dashed var(--kazakh-blue);
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #2c3e50;
+        }
+
+        .options { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        button {
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            background: var(--gold);
+            color: #443400;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 5px 0 #b7950b;
+        }
+
+        button:hover { background: #f4d03f; transform: translateY(-2px); }
+        button:active { transform: translateY(3px); box-shadow: none; }
+
+        .hidden { display: none; }
+
+        #final-screen img { width: 150px; margin-bottom: 20px; }
+
+        /* Асық анимациясы */
+        .asik-img {
+            width: 40px;
+            vertical-align: middle;
+            animation: rotateAsik 2s infinite linear;
+        }
+
+        @keyframes rotateAsik {
+            from { transform: rotateY(0deg); }
+            to { transform: rotateY(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="quest-container">
+    <div id="game-part">
+        <h1>🇰🇿 Асық Квест 🇰🇿</h1>
+        <div class="stats">
+            <div>Кезең: <span id="step">1</span> / 12</div>
+            <div class="asik-box">Қоржын: <span id="asik-count">0</span> 🦴</div>
+        </div>
+        
+        <div class="question-box" id="q-text">Жүктелуде...</div>
+        
+        <div class="options" id="opt-box"></div>
+    </div>
+
+    <div id="final-screen" class="hidden">
+        <h1 style="color: #27ae60;">Бәрекелді, Батыр! 🏆</h1>
+        <img src="https://cdn-icons-png.flaticon.com/512/5355/5355604.png" alt="Trophy">
+        <p id="result-text" style="font-size: 22px; font-weight: bold;"></p>
+        <div id="asyks-visual" style="margin: 20px 0; font-size: 30px;"></div>
+        <button onclick="location.reload()" style="background: var(--kazakh-blue); color: white; box-shadow: 0 5px 0 #008ba1;">Қайта бастау 🔄</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Компьютердің басты 'миы'?", a: ["Процессор", "Пернетақта", "Принтер", "Монитор"], c: 0 },
+        { q: "1 Байтта неше бит бар?", a: ["10", "8", "1024", "16"], c: 1 },
+        { q: "Ақпаратты қағазға шығару?", a: ["Сканер", "Модем", "Принтер", "Тышқан"], c: 2 },
+        { q: "Интернетке кіру бағдарламасы?", a: ["Paint", "Браузер", "Word", "Блокнот"], c: 1 },
+        { q: "Файлды өшіретін жер?", a: ["Себет", "Архив", "Қоржын", "Терезе"], c: 0 },
+        { q: "Ең кіші ақпарат бірлігі?", a: ["Байт", "Килобайт", "Бит", "Мегабайт"], c: 2 },
+        { q: "Мәтін жазатын бағдарлама?", a: ["Excel", "MS Word", "PowerPoint", "Access"], c: 1 },
+        { q: "Сурет салу бағдарламасы?", a: ["Paint", "Блокнот", "Google", "YouTube"], c: 0 },
+        { q: "Ақпаратты сақтайтын құрылғы?", a: ["Микрофон", "Флешка", "Монитор", "Пернетақта"], c: 1 },
+        { q: "Желідегі әдептілік ережесі?", a: ["Заң", "Этикет", "Сайт", "Логин"], c: 1 },
+        { q: "Алгоритм орындаушысы?", a: ["Тек адам", "Тек робот", "Адам не автомат", "Тек компьютер"], c: 2 },
+        { q: "Тұсаукесер жасау бағдарламасы?", a: ["Word", "Excel", "PowerPoint", "Paint"], c: 2 }
+    ];
+
+    let current = 0;
+    let asyks = 0;
+
+    function render() {
+        const item = questions[current];
+        document.getElementById("q-text").innerText = item.q;
+        document.getElementById("step").innerText = current + 1;
+        document.getElementById("asik-count").innerText = asyks;
+        
+        const box = document.getElementById("opt-box");
+        box.innerHTML = "";
+        
+        item.a.forEach((ans, i) => {
+            const btn = document.createElement("button");
+            btn.innerText = ans;
+            btn.onclick = () => {
+                if(i === item.c) {
+                    asyks++;
+                    showFeedback("Дұрыс! +1 асық 🦴", "#27ae60");
+                } else {
+                    showFeedback("Қате! Асық жоқ 😊", "#e74c3c");
+                }
+                setTimeout(() => {
+                    current++;
+                    if(current < questions.length) render();
+                    else showFinal();
+                }, 800);
+            };
+            box.appendChild(btn);
+        });
+    }
+
+    function showFeedback(msg, color) {
+        const qBox = document.getElementById("q-text");
+        qBox.innerText = msg;
+        qBox.style.color = color;
+        setTimeout(() => { qBox.style.color = "#2c3e50"; }, 800);
+    }
+
+    function showFinal() {
+        document.getElementById("game-part").classList.add("hidden");
+        document.getElementById("final-screen").classList.remove("hidden");
+        document.getElementById("result-text").innerText = `Сен ${asyks} асық жинап, қоржыныңды толтырдың!`;
+        
+        let visual = "";
+        for(let i=0; i<asyks; i++) visual += "🦴";
+        document.getElementById("asyks-visual").innerText = visual;
+    }
+
+    render();
+</script>
+
+</body>
+</html>
